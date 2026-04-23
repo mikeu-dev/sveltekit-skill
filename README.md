@@ -1,178 +1,87 @@
-# SvelteKit AI Agent Skill (Enhanced)
+# SvelteKit Expert Agent Workflow
 
-SvelteKit AI Agent Skill adalah workflow terstruktur untuk AI Agent (Antigravity / Agentic IDE) agar menghasilkan arsitektur SvelteKit tingkat senior: aman, modern, dan strict mengikuti Svelte 5 Runes.
-
----
-
-## 1. Context Engine (WAJIB SEBELUM NGODING)
-
-AI HARUS:
-- Membaca `package.json`
-- Mendeteksi:
-  - Versi Svelte (4 / 5)
-  - TypeScript
-  - Tailwind
-  - Zod / Superforms
-
-DILARANG generate kode sebelum tahap ini.
+This workflow enhances the AI's capabilities to natively act as an expert SvelteKit systems engineer. Whenever the user invokes this skill (or asks for a SvelteKit-related feature development), explicitly follow these step-by-step instructions.
 
 ---
 
-## 2. Intent Analysis
+## Step 1: Context Detection (Research Phase)
 
-AI WAJIB mengklasifikasi:
+- Identify Framework Environment: Read `package.json`
+- Determine Svelte Version (4 or 5)
+- Identify Tooling: TypeScript, TailwindCSS, Zod, Superforms
+- Do NOT proceed before context is known
+
+---
+
+## Step 2: Intent Analysis
+
 - FRONTEND
 - FULLSTACK
 - HYBRID
 
-ATURAN TAMBAHAN:
-- API publik → WAJIB Zod
-- Form internal → WAJIB Zod + Superforms
+Additional:
+- API publik → wajib Zod
+- Form internal → wajib Zod + Superforms
 
 ---
 
-## 3. Hardcoded Policy Enforcement
+## Step 3: Hardcoded Policy Enforcement
 
-### A. Svelte 5 STRICT MODE
+### Global Rules
 
-Jika Svelte ^5.x:
-- ❌ DILARANG:
-  - export let
-  - $: (reactive lama)
+1. Svelte 5 Mandate
+- Gunakan Runes ($state, $derived, $effect)
+- Dilarang export let / $:
 
-- ✅ WAJIB:
-  - $state
-  - $derived
-  - $effect
+2. TypeScript First
 
----
-
-### B. Security Wall (SERVER vs CLIENT)
-
-DILARANG di client:
-- $env/static/private
-- database query
-- Prisma / ORM
-
-WAJIB di:
-- +page.server.ts
-- +server.ts
+3. Strict Type Safety
+- Dilarang any
+- Gunakan interface / type / z.infer
 
 ---
 
-### C. Standarisasi Validasi
+### Backend Rules
 
-#### 1. API (Public / External)
-
-WAJIB:
-- Semua endpoint pakai Zod
-- Validasi:
-  - body
-  - params
-  - query
-
-Contoh:
-```ts
-const schema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6)
-});
-```
+- Tidak boleh expose $env/private di client
+- Logic DB hanya di +page.server.ts / +server.ts
+- Gunakan Form Actions
 
 ---
 
-#### 2. Internal UI (Form)
+### Validation Rules
 
-WAJIB:
-- Zod
-- Superforms
+API:
+- Wajib Zod
+- Validasi body, params, query
 
-DILARANG:
-- Manual validation tanpa schema
-
-WAJIB:
-- load() → superValidate
-- actions → validasi ulang pakai schema
+Form:
+- Wajib Zod + Superforms
+- Gunakan superValidate
+- Tidak boleh manual validation
 
 ---
 
-### D. Type Safety (CRITICAL)
+### Frontend Rules
 
-🚫 `any` = TERLARANG TOTAL
-
-WAJIB:
-- interface / type
-- atau z.infer
-
-Contoh:
-```ts
-type User = z.infer<typeof userSchema>;
-```
-
-DILARANG:
-```ts
-let data: any;
-```
+- Tidak boleh server logic di client
 
 ---
 
-### E. Single Source of Truth
+## Step 4: Validation Gatekeeper
 
-- Zod schema = sumber utama
-- Type TS HARUS dari schema
-- Tidak boleh duplikasi type manual
+Checklist:
+- Tidak ada env/private di client
+- Svelte 5 pakai Runes
+- API pakai Zod
+- Form pakai Superforms
+- Tidak ada any
 
----
-
-## 4. Gatekeeping (WAJIB)
-
-Sebelum generate kode, AI HARUS cek:
-
-1. Ini API atau UI?
-2. Schema Zod sudah ada?
-3. Tidak ada `any`?
-4. Tidak ada server logic di client?
-
-Jika gagal → PERBAIKI dulu, baru generate.
+Jika gagal → perbaiki dulu
 
 ---
 
-## 5. Struktur Standar
+## Step 5: Execute & Report
 
-```
-src/
-├── lib/
-│   ├── schemas/
-│   ├── types/
-│   └── server/
-├── routes/
-│   ├── api/
-│   └── (app)/
-```
-
----
-
-## 6. Cara Pakai
-
-### Mention:
-```
-@workflows/sveltekit-agent-skill.md
-Buat API login pakai Zod
-```
-
-### Natural:
-```
-Buat form register pakai Zod + Superforms, patuhi workflow
-```
-
----
-
-## 7. Security Notes
-
-Workflow ini menjamin:
-- Tidak ada kebocoran secret
-- Validasi selalu kuat
-- Tidak ada `any`
-- Client & server terpisah jelas
-
-⚠️ JANGAN hapus Gatekeeping
+- Apply perubahan
+- Beri ringkasan
