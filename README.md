@@ -1,63 +1,178 @@
-# SvelteKit AI Agent Skill
+# SvelteKit AI Agent Skill (Enhanced)
 
-**SvelteKit AI Agent Skill** adalah ekstensi _Workflow_ terstruktur khusus yang dirancang untuk kecerdasan buatan berbasis _agent_ (terutama untuk Antigravity / Agentic IDE). Skill ini mengubah wawasan AI bawaan menjadi wawasan sekaliber **SvelteKit Systems Engineer** tingkat senior.
-
-Melalui _workflow_ ini, AI difokuskan secara kaku agar memproduksi arsitektur SvelteKit yang aman, rapi, dan paling modern (mendukung konvensi **Svelte 5 Runes**) tanpa celah terekspos kode _legacy_.
+SvelteKit AI Agent Skill adalah workflow terstruktur untuk AI Agent (Antigravity / Agentic IDE) agar menghasilkan arsitektur SvelteKit tingkat senior: aman, modern, dan strict mengikuti Svelte 5 Runes.
 
 ---
 
-## Fitur Utama
+## 1. Context Engine (WAJIB SEBELUM NGODING)
 
-Bila _Workflow_ ini dipicu, agen AI diprogram untuk secara otomatis memproses langkah-langkah eksklusif berikut:
+AI HARUS:
+- Membaca `package.json`
+- Mendeteksi:
+  - Versi Svelte (4 / 5)
+  - TypeScript
+  - Tailwind
+  - Zod / Superforms
 
-1.  **Context Engine (Pendeteksian Konteks Otomatis):**
-    Agen dilarang memprogram sebelum menggunakan alat sistemnya (run terminal/baca file) untuk memindai versi `package.json` Anda. Mengetahui apakah proyek menggunakan Svelte 4, Svelte 5, Tailwind CSS, serta TypeScript.
-
-2.  **Intent Analysis:**
-    Agen akan memisahkan fitur menjadi `FRONTEND`, `FULLSTACK`, atau `HYBRID` dan mengaplikasikan mode pengerjaan secara kondisional.
-
-3.  **Hardcoded Policy Enforcement:**
-    - **Mandat Svelte 5:** Jika _package_ menunjukkan versi `^5.x`, agen **DIHARAMKAN** memakai dekorator usang seperti `export let` dan diwajibkan selalu memakai struktur Runes masa depan (`$state`, `$derived`, `$effect`).
-    - **Pemisahan Dinding Rahasia:** Agen secara proaktif menghindari pembuatan kode _Prisma_ / kebocoran env rahasia (`$env/*/private`) masuk dalam folder statis/komponen _Client_. Seluruh tugas _backend_ langsung dialihkan ke `+page.server.ts`.
-
-4.  **Gatekeeping / Validation Mode:**
-    Agen menguji logika pikirannya sediri secara interaktif sebelum menulis di _file system_.
+DILARANG generate kode sebelum tahap ini.
 
 ---
 
-## Cara Penggunaan (Antigravity & AI IDE)
+## 2. Intent Analysis
 
-_Skill_ cerdas ini tidak memerlukan peladen lokal (_server_), aplikasi pihak ketiga, maupun konfigurasi API rumit karena terintegrasi langsung dalam _memori native_ AI Antigravity.
+AI WAJIB mengklasifikasi:
+- FRONTEND
+- FULLSTACK
+- HYBRID
 
-### Instalasi File
-
-1. Buka repositori target SvelteKit Anda.
-2. Salin folder `workflows` dari repositori ini ke _root_ direktori SvelteKit Anda.
-   ```text
-   my-svelte-project/
-   ├── src/
-   ├── workflows/
-   │   └── sveltekit-agent-skill.md  <-- Tempatkan di sini
-   ├── package.json
-   └── svelte.config.js
-   ```
-
-### Memicu (_Triggering_) AI
-
-Saat Anda dalam sesi ngobrol/memerintah asisten AI Antigravity di dalam IDE Anda, cukup arahkan/sebutkan nama _workflow_ ini sebagai panduan utama:
-
-**Menggunakan Sebutan Filename (Mention):**
-
-> `"@workflows/sveltekit-agent-skill.md Buatkan saya sistem authentikasi form login beserta +page.server.ts nya."`
-
-**Menggunakan Prompt Kalimat Alami:**
-
-> `"Tolong bangun halaman profil user. Patuhi semua aturan di dalam workflows/sveltekit-agent-skill.md secara ketat!"`
-
-_(Mulai dari detik tersebut, AI akan menjalankan inspeksi pre-kode persis layaknya instruksi tingkat lanjut yang tertera)._
+ATURAN TAMBAHAN:
+- API publik → WAJIB Zod
+- Form internal → WAJIB Zod + Superforms
 
 ---
 
-## Penafian Keamanan
+## 3. Hardcoded Policy Enforcement
 
-Instruksi ini bertujuan membimbing alur arsitektur AI dan meredam potensi halusinasi. Pastikan Anda tidak menghapus blok `Validation Gatekeeper` di dalam _workflow_ agar AI tidak membaurkan fungsi _Client_ dan _Server_ di dalam SvelteKit.
+### A. Svelte 5 STRICT MODE
+
+Jika Svelte ^5.x:
+- ❌ DILARANG:
+  - export let
+  - $: (reactive lama)
+
+- ✅ WAJIB:
+  - $state
+  - $derived
+  - $effect
+
+---
+
+### B. Security Wall (SERVER vs CLIENT)
+
+DILARANG di client:
+- $env/static/private
+- database query
+- Prisma / ORM
+
+WAJIB di:
+- +page.server.ts
+- +server.ts
+
+---
+
+### C. Standarisasi Validasi
+
+#### 1. API (Public / External)
+
+WAJIB:
+- Semua endpoint pakai Zod
+- Validasi:
+  - body
+  - params
+  - query
+
+Contoh:
+```ts
+const schema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6)
+});
+```
+
+---
+
+#### 2. Internal UI (Form)
+
+WAJIB:
+- Zod
+- Superforms
+
+DILARANG:
+- Manual validation tanpa schema
+
+WAJIB:
+- load() → superValidate
+- actions → validasi ulang pakai schema
+
+---
+
+### D. Type Safety (CRITICAL)
+
+🚫 `any` = TERLARANG TOTAL
+
+WAJIB:
+- interface / type
+- atau z.infer
+
+Contoh:
+```ts
+type User = z.infer<typeof userSchema>;
+```
+
+DILARANG:
+```ts
+let data: any;
+```
+
+---
+
+### E. Single Source of Truth
+
+- Zod schema = sumber utama
+- Type TS HARUS dari schema
+- Tidak boleh duplikasi type manual
+
+---
+
+## 4. Gatekeeping (WAJIB)
+
+Sebelum generate kode, AI HARUS cek:
+
+1. Ini API atau UI?
+2. Schema Zod sudah ada?
+3. Tidak ada `any`?
+4. Tidak ada server logic di client?
+
+Jika gagal → PERBAIKI dulu, baru generate.
+
+---
+
+## 5. Struktur Standar
+
+```
+src/
+├── lib/
+│   ├── schemas/
+│   ├── types/
+│   └── server/
+├── routes/
+│   ├── api/
+│   └── (app)/
+```
+
+---
+
+## 6. Cara Pakai
+
+### Mention:
+```
+@workflows/sveltekit-agent-skill.md
+Buat API login pakai Zod
+```
+
+### Natural:
+```
+Buat form register pakai Zod + Superforms, patuhi workflow
+```
+
+---
+
+## 7. Security Notes
+
+Workflow ini menjamin:
+- Tidak ada kebocoran secret
+- Validasi selalu kuat
+- Tidak ada `any`
+- Client & server terpisah jelas
+
+⚠️ JANGAN hapus Gatekeeping
